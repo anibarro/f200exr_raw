@@ -111,7 +111,7 @@ class PatchTest(unittest.TestCase):
                 f.write(self.stock)
             # The command line insists on the official file.
             self.assertEqual(P.main([src, "--raw"]), 1)
-            self.assertEqual(P.main([src]), 1)                     # no option chosen
+            self.assertEqual(P.main([src, "--version", "1.30"]), 1)  # no option chosen
             self.assertEqual(P.main([src, "--raw", "--restore"]), 1)
             self.assertEqual(P.main([src, "--raw", "--debug-menu"]), 1)
             self.assertFalse(os.path.exists(os.path.join(tmp, "patched")))

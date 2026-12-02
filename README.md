@@ -41,13 +41,22 @@ Most people want **option 1**. Option 2 is for experimenting.
 2. **Check your camera's version** in its setup menu. The camera only installs
    a firmware whose version is **higher** than the one it runs. A camera on the
    official firmware shows 1.20 (or 1.00 if never updated).
-3. **Install Python 3** (any version from 3.7; nothing else is needed).
-4. **Run the tool** in the folder that holds `FPUPDATE.DAT`:
+3. **Get the tool**, either:
+   - **Windows, no Python needed:** download `f200exr_patch.exe` from the
+     [latest release](../../releases/latest). GitHub Actions builds it from
+     this repository's source; the release page links to the build and gives
+     its SHA-256. The exe is not code-signed, so Windows SmartScreen may warn
+     about an unknown publisher: choose "More info" → "Run anyway".
+   - **Any system:** install Python 3 (3.7 or newer, nothing else needed) and
+     use `f200exr_patch.py` from this repository.
+4. **Run it.** Put it in the same folder as `FPUPDATE.DAT`, double-click it
+   (or drag `FPUPDATE.DAT` onto it) and answer the questions. Or use the
+   command line:
    ```
+   f200exr_patch.exe FPUPDATE.DAT --raw --version 1.30
    python f200exr_patch.py FPUPDATE.DAT --raw --version 1.30
    ```
-   or just `python f200exr_patch.py` (or double-click it) and answer the
-   questions. The result is `patched/FPUPDATE.DAT`.
+   The result is `patched/FPUPDATE.DAT`.
 5. **Flash it** exactly as Fujifilm's instructions for the official update say:
    copy `patched/FPUPDATE.DAT` to the root of a freshly formatted SD card
    (keep the name `FPUPDATE.DAT`), use a **fully charged battery**, start the
@@ -163,7 +172,8 @@ disassembly, and how they were found are in
 
 | | |
 |---|---|
-| `f200exr_patch.py` | the patcher (Python 3, standard library only) |
+| `f200exr_patch.py` | the patcher (Python 3, standard library only; a Windows `.exe` is on the releases page) |
+| `.github/workflows/release.yml` | builds the `.exe` and publishes a release when a `v*` tag is pushed |
 | `verify/emulate.py` | optional emulator check (needs `pip install unicorn`) |
 | `tests/test_patch.py` | unit tests on a synthetic file: `python -m unittest discover tests` |
 | `docs/OPTION_RAW.md` | option 1 in depth |

@@ -1,0 +1,64 @@
+# Builds the Windows executable from this repository's source and publishes
+# it as a GitHub release. Runs when a version tag (v1.0, v1.1, ...) is pushed.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests
+        run: python -m unittest discover tests -v
+
+      - name: Build f200exr_patch.exe
+        run: |
+          python -m pip install pyinstaller==6.22.3
+          pyinstaller --onefile --console --name f200exr_patch f200exr_patch.py
+          dist\f200exr_patch.exe --help
+
+      - name: Checksum
+        shell: bash
+        run: |
+          cd dist
+          sha256sum f200exr_patch.exe | tee f200exr_patch.exe.sha256
+
+      - name: Create release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sum=$(cut -d' ' -f1 dist/f200exr_patch.exe.sha256)
+          cat > notes.md <<EOF
+          Windows executable of \`f200exr_patch.py\`, built by GitHub Actions from
+          commit ${GITHUB_SHA} ([workflow run](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})).
+          No Python needed.
+
+          **How to use:** put \`f200exr_patch.exe\` in the same folder as the official
+          F200EXR Ver 1.20 \`FPUPDATE.DAT\`, then double-click it (or drag
+          \`FPUPDATE.DAT\` onto it) and answer the questions. The patched file is
+          written to \`patched\\FPUPDATE.DAT\`. Read the [README](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}#readme)
+          before flashing.
+
+          SHA-256 of \`f200exr_patch.exe\`: \`${sum}\`
+
+          Windows SmartScreen may warn about an unknown publisher, because the
+          executable is not code-signed. Choose "More info" and "Run anyway", or run
+          \`python f200exr_patch.py\` from the source instead.
+
+          This release contains no Fujifilm firmware.
+          EOF
+          sed -i 's/^          //' notes.md
+          gh release create "$GITHUB_REF_NAME" dist/f200exr_patch.exe dist/f200exr_patch.exe.sha256 \
+            --title "f200exr_patch $GITHUB_REF_NAME" --notes-file notes.md

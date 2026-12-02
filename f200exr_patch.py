@@ -231,10 +231,16 @@ def ask(prompt, choices):
         print("  please type one of: %s" % ", ".join(choices))
 
 
-def interactive():
+def interactive(path=None):
     print("F200EXR firmware patcher %s\n" % TOOL_VERSION)
-    default = "FPUPDATE.DAT"
-    path = input("Official firmware file [%s]: " % default).strip().strip('"') or default
+    if path:
+        print("Official firmware file: %s" % path)
+    else:
+        # Double-clicked: look next to the program (the .exe, or this script).
+        here = os.path.dirname(os.path.abspath(sys.executable if getattr(sys, "frozen", False) else __file__))
+        default = os.path.join(here, "FPUPDATE.DAT")
+        print("Tip: you can also drag FPUPDATE.DAT onto this program.")
+        path = input("Official firmware file [%s]: " % default).strip().strip('"') or default
     print("\nWhat should the new firmware do?")
     print("  1  Save RAW on every shot (.RAW + .AM)")
     print("  2  Save RAW on every shot (.RAW only)")
@@ -252,9 +258,11 @@ def interactive():
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    interactive_run = not argv
+    # No arguments (double-click) or only a file (dropped onto the program):
+    # ask the remaining questions.
+    interactive_run = not argv or (len(argv) == 1 and not argv[0].startswith("-"))
     if interactive_run:
-        argv = interactive()
+        argv = interactive(argv[0] if argv else None)
 
     parser = argparse.ArgumentParser(
         description="Patch the official FinePix F200EXR firmware (Ver 1.20).",
