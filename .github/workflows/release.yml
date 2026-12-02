@@ -51,6 +51,11 @@ jobs:
           written to \`patched\\FPUPDATE.DAT\`. Read the [README](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}#readme)
           before flashing.
 
+          **To process the RAW files** (\`.RAW\` / \`.AM\`), use
+          [superccd](https://github.com/anibarro/superccd/releases/latest), the
+          companion app that opens them, merges both EXR pixel sets and exports
+          DNG, TIFF, JPEG or an S200EXR-format \`.RAF\`.
+
           SHA-256 of \`f200exr_patch.exe\`: \`${sum}\`
 
           Windows SmartScreen may warn about an unknown publisher, because the

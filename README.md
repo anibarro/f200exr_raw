@@ -9,6 +9,13 @@ There is **no firmware in this repository**. You download the official update
 from Fujifilm, and `f200exr_patch.py` changes a few instructions in it on your
 own computer.
 
+> **To process the RAW files, use [superccd](https://github.com/anibarro/superccd)**
+> ([download](https://github.com/anibarro/superccd/releases/latest)), a companion
+> project by the same author. No other raw developer can open these files. superccd
+> reads them directly, combines both EXR pixel sets, and exports DNG, TIFF, JPEG or
+> a `.RAF` that Lightroom and RawTherapee open. See
+> [Processing the RAW files](#processing-the-raw-files-superccd).
+
 > **Warning.** Flashing modified firmware can make the camera unusable, and
 > there is no known recovery method for this model. Everything here was worked
 > out by reverse engineering, not from Fujifilm documentation. You use it
@@ -63,6 +70,10 @@ Most people want **option 1**. Option 2 is for experimenting.
    update, and do **not** turn the camera off or open the battery door until
    it has finished.
 6. **Check the version** in the setup menu: it now shows the one you chose.
+7. **Shoot, then process the files with
+   [superccd](https://github.com/anibarro/superccd/releases/latest)**: copy the
+   whole `DCIM` folder (`.AM`, `.RAW` and `.JPG` together) and add the `.RAW`
+   files to superccd.
 
 ### Choosing the version number
 
@@ -111,17 +122,52 @@ by half a pixel. Together they hold all the image data the sensor captured.
 The files carry no EXIF data. Take it from the JPEG with the next number.
 Details are in [docs/RAW_FILE_FORMAT.md](docs/RAW_FILE_FORMAT.md).
 
-### Opening the files
+## Processing the RAW files: superccd
 
-No raw developer knows these files. Two routes:
+These files have no header and no EXIF, so Lightroom, RawTherapee, darktable
+and the rest cannot open them. **[superccd](https://github.com/anibarro/superccd)**,
+a companion project by the same author, was built to process them. It is a
+free desktop app for Windows, macOS and Raspberry Pi. It started as a converter
+for the Fujifilm S3 Pro and S5 Pro and supports the F200EXR from version 2.1.
 
-- **[superccd](https://github.com/anibarro/superccd)** opens `.RAW`/`.AM`
-  pairs directly. It merges both pixel sets into one image: the extra
-  resolution in normal modes, the highlight range in EXR DR. It can also export
-  a `.RAF` in the format of the S200EXR (the same sensor), which RawTherapee and
-  Lightroom open with Fujifilm's colour profile.
-- Write your own converter: the format is simple, see
-  [docs/RAW_FILE_FORMAT.md](docs/RAW_FILE_FORMAT.md).
+**Download:** [superccd releases](https://github.com/anibarro/superccd/releases/latest)
+(Windows build included).
+
+What it does with F200EXR files:
+
+- **Opens them directly.** Add the `.RAW` files, or the `.AM` for EXR SN shots.
+  It finds the matching `.AM` and JPEG on its own, including across a
+  `NNN_FUJI` folder change.
+- **Takes the missing metadata from the JPEG:** date, exposure, ISO, focal
+  length, orientation, shooting mode, film simulation and DR setting. It
+  also measures the as-shot white balance and the brightness the camera
+  rendered, so DR200/DR400 shots open as bright as the camera's JPEG.
+- **Combines the two pixel sets for each mode:**
+  - Normal modes (M, P, Auto, scenes, EXR HR): a joint demosaic of both sets,
+    with more real detail than one set, giving a 3989 × 3008 (12 MP) image.
+  - EXR DR: the darker `.AM` exposure is blended into the highlights, which
+    gains up to about 2 EV of highlight range.
+  - EXR SN: the binned `.AM` as a single, lower-noise set.
+- **Corrects the sensor's quirks:** black level per file and channel, the
+  level differences between the two sets and their two greens, hot and dead
+  photosites (with a saved map per camera body), and colour fringes on thin
+  detail.
+- **Applies Fujifilm's colour:** the S200EXR colour matrix (same sensor).
+  Noise reduction is adjustable.
+- **Exports:**
+  - DNG (2822 × 2128 Bayer data, opens in any raw developer)
+  - JPEG or 16-bit TIFF of the full 12 MP merge
+  - **`.RAF` in the FinePix S200EXR format**, with the JPEG's EXIF embedded.
+    Lightroom, RawTherapee and other raw developers open it with Fujifilm's
+    colour profile. Lightroom does not handle the two exposures of EXR DR
+    RAFs; RawTherapee and superccd do.
+
+superccd's F200EXR support is experimental, as is this firmware patch. See
+its [README](https://github.com/anibarro/superccd#finepix-f200exr-raw-files-experimental)
+for the details.
+
+To write your own converter instead, the format is simple: see
+[docs/RAW_FILE_FORMAT.md](docs/RAW_FILE_FORMAT.md).
 
 ## What has been tested
 
