@@ -1,0 +1,12 @@
+# Never commit firmware or camera files
+*.DAT
+*.dat
+*.bin
+*.BIN
+*.RAW
+*.AM
+*.RAF
+*.JPG
+patched/
+__pycache__/
+*.pyc
